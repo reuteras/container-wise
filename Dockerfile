@@ -26,8 +26,8 @@ RUN npm install && \
      npm run wise:bundle
 USER appuser
 
-# Container
-FROM node:22-trixie@sha256:f92a4668ece057eff6b83ed531b5f6277892b5c8fa8c1df4ea4ef470bf92b91e
+# Container: slim runtime; the build tools above stay in the build stage
+FROM node:22.23.5-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6
 USER root
 # hadolint ignore=DL3008,DL3018
 RUN apt-get update && \
