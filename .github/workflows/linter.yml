@@ -67,7 +67,8 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: ./.github/workflows/build_images.yml
+    # actionlint does not accept the "$/" form zizmor suggests.
+    uses: ./.github/workflows/build_images.yml # zizmor: ignore[self-repository]
 
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
