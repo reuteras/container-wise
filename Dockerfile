@@ -1,5 +1,8 @@
+ARG ARKIME_VERSION=6.9.3
+
 # Build container
 FROM node:22-trixie@sha256:f92a4668ece057eff6b83ed531b5f6277892b5c8fa8c1df4ea4ef470bf92b91e AS build-env
+ARG ARKIME_VERSION
 LABEL maintainer="Coding <code@ongoing.today>"
 
 USER root
@@ -17,7 +20,7 @@ RUN apt-get update && \
         python3 \
         re2c && \
     rm -rf /var/lib/apt/lists/* && \
-    git clone -b 'v6.9.2' --single-branch https://github.com/arkime/arkime.git
+    git clone -b "v${ARKIME_VERSION}" --single-branch https://github.com/arkime/arkime.git
 
 WORKDIR /arkime/wiseService
 RUN npm install
@@ -28,6 +31,7 @@ USER appuser
 
 # Container: slim runtime; the build tools above stay in the build stage
 FROM node:22.23.5-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6
+ARG ARKIME_VERSION
 USER root
 # hadolint ignore=DL3008,DL3018
 RUN apt-get update && \
@@ -43,7 +47,7 @@ COPY --from=build-env /arkime/node_modules/ /opt/arkime/node_modules/
 COPY --from=build-env /arkime/assets/Arkime_Icon* /opt/arkime/assets/
 COPY version.js /opt/arkime/common/version
 COPY files/ /opt/arkime/wiseService/
-RUN sed -i -e "s/VERSION/6.9.2/" /opt/arkime/common/version && \
+RUN sed -i -e "s/VERSION/${ARKIME_VERSION}/" /opt/arkime/common/version && \
     chmod 755 /opt/arkime/wiseService/start_script.sh
 
 RUN addgroup --system appgroup && adduser --system appuser --ingroup appgroup
