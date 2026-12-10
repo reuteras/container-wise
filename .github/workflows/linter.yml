@@ -59,12 +59,21 @@ jobs:
           # shfmt off (dev-docs decisions 2026-11-21)
           VALIDATE_SHELL_SHFMT: false
 
+  # Build the image for both platforms without pushing it. Only on pull
+  # requests: pushes to main build and push through build_images.yml.
+  docker:
+    name: docker
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build_images.yml
+
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [build]
+    needs: [build, docker]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -73,7 +82,8 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           for result in $RESULTS; do
-            if [ "$result" != "success" ]; then
+            # docker is skipped on pushes to main.
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
               echo "A job ended with: $result"
               exit 1
             fi
