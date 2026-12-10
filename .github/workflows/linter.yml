@@ -21,6 +21,7 @@ jobs:
   build:
     permissions:
       contents: read
+      pull-requests: write # super-linter's summary comment on the PR
       statuses: write
     # The type of runner that the job will run on
     runs-on: ubuntu-latest
@@ -59,12 +60,22 @@ jobs:
           # shfmt off (dev-docs decisions 2026-11-21)
           VALIDATE_SHELL_SHFMT: false
 
+  # Build the image for both platforms without pushing it. Only on pull
+  # requests: pushes to main build and push through build_images.yml.
+  docker:
+    name: docker
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    # actionlint does not accept the "$/" form zizmor suggests.
+    uses: ./.github/workflows/build_images.yml # zizmor: ignore[self-repository]
+
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [build]
+    needs: [build, docker]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -73,7 +84,8 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           for result in $RESULTS; do
-            if [ "$result" != "success" ]; then
+            # docker is skipped on pushes to main.
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
               echo "A job ended with: $result"
               exit 1
             fi

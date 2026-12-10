@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  # Linter calls this workflow on pull requests, so the build is part of
+  # the required "Checks passed" check. A called run only builds.
+  workflow_call:
   schedule:
     - cron: '5 7 1/7 * *'
 
@@ -23,8 +26,11 @@ jobs:
 
       - name: Prepare
         id: prep
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
         run: |
-          DOCKER_IMAGE="${{ secrets.DOCKER_USERNAME }}/${GITHUB_REPOSITORY#*/}"
+          # No secrets on pull requests: the caller passes none, and forks get none.
+          DOCKER_IMAGE="${DOCKER_USERNAME:-local}/${GITHUB_REPOSITORY#*/}"
           VERSION=latest
           SHORTREF="${GITHUB_SHA::8}"
 
@@ -70,5 +76,6 @@ jobs:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
-          push: true
+          # Pull requests only build the image; main and the schedule push it.
+          push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.prep.outputs.tags }}
