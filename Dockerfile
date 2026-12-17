@@ -1,7 +1,7 @@
 ARG ARKIME_VERSION=6.9.3
 
 # Build container
-FROM node:22-trixie@sha256:f92a4668ece057eff6b83ed531b5f6277892b5c8fa8c1df4ea4ef470bf92b91e AS build-env
+FROM node:22-trixie@sha256:d09116e794549cf944cff440eefab7edd3bc111ee53ecc9cca27dafdc22ad534 AS build-env
 ARG ARKIME_VERSION
 LABEL maintainer="Coding <code@ongoing.today>"
 
@@ -30,7 +30,7 @@ RUN npm install && \
 USER appuser
 
 # Container: slim runtime; the build tools above stay in the build stage
-FROM node:22.23.5-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6
+FROM node:22.24.0-trixie-slim@sha256:8aab0e10f343ab58893adc2250a47ec2bd1d3bf0d255e2d971a3045abbaea4e1
 ARG ARKIME_VERSION
 USER root
 # hadolint ignore=DL3008,DL3018
