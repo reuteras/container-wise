@@ -17,6 +17,9 @@ permissions:
 jobs:
   docker:
     runs-on: ubuntu-latest
+    # The Docker Hub secrets live in the `docker` environment, which only main may use.
+    # A pull request (Linter calls this workflow) uses no environment, so it gets no secrets.
+    environment: ${{ github.event_name != 'pull_request' && 'docker' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
