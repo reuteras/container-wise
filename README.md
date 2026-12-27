@@ -1,5 +1,7 @@
 # container-wise
 
+<img src="assets/logo.png" alt="container-wise icon" width="96">
+
 ![Linter](https://github.com/reuteras/container-wise/workflows/Linter/badge.svg)
 
 A node:18-alpine based docker image for [Arkime](https://arkime.com/)'s [WISE](https://arkime.com/wise).
