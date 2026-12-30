@@ -17,3 +17,7 @@ This image doesn't require mounts, but it is preferred that you overwrite the wi
 Alternative you can run the it with default settings.
 
     docker run -d --name wise -p 8081:8081 reuteras/container-wise
+
+## Test
+
+`tests/run.sh <image>` starts a built image and looks up an address in it. It runs on pull requests, and before a new image is pushed.
