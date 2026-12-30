@@ -5,7 +5,7 @@
 
 # Start the process
 cd /opt/arkime/wiseService || exit
-node wiseService.js -c /opt/arkime/wiseService/wiseService.ini --webconfig
+node wiseService.js -c /opt/arkime/wiseService/wiseService.ini
 status=$?
 if [ $status -ne 0 ]; then
   echo "Failed to start Wise: $status"

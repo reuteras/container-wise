@@ -18,6 +18,8 @@ Alternative you can run the it with default settings.
 
     docker run -d --name wise -p 8081:8081 reuteras/container-wise
 
+WISE's web page for changing the configuration is not available, because it needs a user database in OpenSearch or Elasticsearch. Change `wiseService.ini` and restart the container instead.
+
 ## Test
 
 `tests/run.sh <image>` starts a built image and looks up an address in it. It runs on pull requests, and before a new image is pushed.
