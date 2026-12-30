@@ -1,6 +1,6 @@
 #!/bin/bash
-# Smoke test the image: WISE answers lookups with a configuration mounted as
-# described in README.md.
+# Smoke test the image: WISE starts with the included configuration, and
+# answers lookups with a configuration mounted as described in README.md.
 #
 #   tests/run.sh <image>
 set -euo pipefail
@@ -37,22 +37,14 @@ start() {
     return 1
 }
 
-# Known bug: the included configuration sets no authMode, so WISE looks for its
-# users in Elasticsearch on localhost and stops. When this is fixed, make it a
-# normal check.
-if start; then
-    fail "fixed, so make this a normal check: starts with the included configuration"
-fi
-log=$(docker logs "$container" 2>&1)
-[[ $log == *"Issue with OpenSearch/Elasticsearch"* ]] || fail "WISE stopped for another reason"
-echo "known bug: does not start with the included configuration without Elasticsearch"
+start || fail "WISE does not start with the included configuration"
+echo "wise: starts with the included configuration"
 
 chmod 755 "$tmp"
 echo "192.0.2.1" >"$tmp/test.ips"
 cat >"$tmp/wiseService.ini" <<'EOF'
 [wiseService]
 port=8081
-authMode=anonymous
 
 [file:test]
 file=/tmp/test.ips
